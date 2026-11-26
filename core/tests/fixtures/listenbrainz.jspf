@@ -1,0 +1,27 @@
+{
+  "playlist": {
+    "title": "Weekly Jams",
+    "creator": "listenbrainz",
+    "identifier": "https://listenbrainz.org/playlist/00000000-0000-0000-0000-000000000000",
+    "track": [
+      {
+        "title": "Weird Fishes / Arpeggi",
+        "creator": "Radiohead",
+        "album": "In Rainbows",
+        "duration": 318000,
+        "identifier": ["https://musicbrainz.org/recording/b7ffd2af-418f-4be2-bdd1-22f8b48613da"]
+      },
+      {
+        "title": "Midnight City",
+        "creator": "M83",
+        "album": "Hurry Up, We're Dreaming",
+        "duration": 243500,
+        "identifier": "https://musicbrainz.org/recording/2b0b5ae9-5a0f-4e2c-8d43-5b9f6c3b1a77"
+      },
+      {
+        "title": "Some Obscure Song",
+        "creator": "Nobody Famous"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in to JSPF Sync</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root { --bg: oklch(1 0 0); --card: oklch(1 0 0); --fg: oklch(0.145 0 0); --muted: oklch(0.556 0 0); --border: oklch(0.922 0 0); --primary: oklch(0.205 0 0); --on-primary: oklch(0.985 0 0); --bad: oklch(0.577 0.245 27.325); --ring: oklch(0.708 0 0); }
+  @media (prefers-color-scheme: dark) { :root { --bg: oklch(0.145 0 0); --card: oklch(0.205 0 0); --fg: oklch(0.985 0 0); --muted: oklch(0.708 0 0); --border: oklch(1 0 0 / 15%); --primary: oklch(0.922 0 0); --on-primary: oklch(0.205 0 0); --bad: oklch(0.704 0.191 22.216); --ring: oklch(0.556 0 0); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  form { width: min(360px, 100%); display: grid; gap: 16px; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+  .head { display: flex; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  label { display: grid; gap: 6px; font-weight: 500; }
+  input, button { font: inherit; height: 36px; border-radius: 8px; padding: 0 12px; border: 1px solid var(--border); width: 100%; }
+  input { background: transparent; color: inherit; }
+  button { background: var(--primary); color: var(--on-primary); font-weight: 500; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }
+  #msg { margin: 0; color: var(--bad); } #msg:empty { display: none; }
+</style>
+</head>
+<body>
+<form id="form">
+  <div class="head"><img src="/logo.svg" width="36" height="36" alt=""><h1>JSPF Sync</h1></div>
+  <label>Username <input id="user" autocomplete="username" autocapitalize="none" required autofocus></label>
+  <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+  <p id="msg" role="alert"></p>
+  <button id="go">Sign in</button>
+</form>
+<script>
+  const $ = id => document.getElementById(id);
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    $("go").disabled = true;
+    $("go").textContent = "Signing in…";
+    $("msg").textContent = "";
+    try {
+      const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: $("user").value, password: $("password").value }) });
+      if (r.ok) return location.reload(); // keeps the #page that was asked for
+      $("msg").textContent = (await r.json().catch(() => ({}))).error || `HTTP ${r.status}`;
+    } catch (err) {
+      $("msg").textContent = `Could not reach the server: ${err.message}`;
+    }
+    $("go").disabled = false;
+    $("go").textContent = "Sign in";
+  };
+</script>
+</body>
+</html>
