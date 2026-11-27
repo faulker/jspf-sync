@@ -4,6 +4,8 @@ Turn your [ListenBrainz](https://listenbrainz.org) playlists into real playlists
 
 jspf-sync looks at a playlist, works out which songs you're missing, downloads them from Soulseek, adds them to your music library, and then builds the playlist in Navidrome in the right order. Leave it running and it keeps your playlists up to date on its own.
 
+It can also find albums in your library that are missing songs and download just the missing ones.
+
 ![The playlists page](docs/screenshots/playlists.png)
 
 ## What you need
@@ -62,10 +64,27 @@ jspf-sync finds each song in your library, downloads the ones you don't have, an
 
 If a song can't be found, you can **Retry** it, **Ignore** it, or **Link** it to a song you already have. The **Downloads** page shows what's downloading right now, and **Logs** shows everything that happened.
 
+## Fill in incomplete albums
+
+Lots of libraries have albums with a few songs missing. jspf-sync can find them and download just the songs you don't have.
+
+1. Go to **Incomplete** and press **Rescan library**. jspf-sync compares each album in your library with its full tracklist on [MusicBrainz](https://musicbrainz.org). The first scan of a big library can take a while.
+2. You'll get a list of every album that's missing songs, with a count of how many.
+3. Press **Download missing** on an album, or **Download every album** to do them all. Only the missing songs are downloaded, and they're added to the album you already have.
+
+![Incomplete albums](docs/screenshots/incomplete-albums.png)
+
+Click an album's name to see every song on it, which ones you have, and which are missing. From there you can download a single song, re-download a bad copy, fix tags, or **Ignore** songs you don't want (like bonus tracks) so the album stops showing as incomplete.
+
+![An album's page](docs/screenshots/album-page.png)
+
+**All albums** lists everything in your library. If beets ever splits one album into two, tick both and use **Merge selected** to put them back together.
+
+Only albums that beets has matched to MusicBrainz can be checked. If your music was never imported with beets, see [Incomplete albums](docs/advanced.md#incomplete-albums) in the full reference for how to add it.
+
 ## Other things it can do
 
-- **Albums**: browse your library, see which albums are missing songs, and fill them in.
-- **Add**: download an album or song from a link or a Soulseek search.
+- **Add**: download a whole album or a single song from a link or a Soulseek search.
 - **Command line**: sync a single playlist from the terminal with `jspf-sync <file or URL>`.
 - **Run in the background**: on Linux, `sudo jspf-sync daemon install` sets it up to start automatically.
 - **Login**: add a password under Settings, Security, if other people can reach the page.
