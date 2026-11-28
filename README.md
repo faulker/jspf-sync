@@ -20,6 +20,10 @@ jspf-sync connects a few tools together, so you'll need these set up first:
 
 ## Install
 
+The easiest way is to grab a prebuilt binary (macOS Apple Silicon, Linux x86_64, Linux ARM64) from the [Releases page](https://github.com/faulker/jspf-sync/releases), unpack it with `tar -xzf`, and put `jspf-sync` somewhere on your PATH. Each release includes a `checksums-sha256.txt` so you can verify the download.
+
+Or build it yourself:
+
 ```
 git clone https://github.com/faulker/jspf-sync.git
 cd jspf-sync

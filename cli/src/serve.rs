@@ -1959,7 +1959,7 @@ mod tests {
     /// Add and Downloads are separate pages, and the old Downloads link goes to Add.
     #[test]
     fn page_has_add_and_downloads() {
-        for id in ["view-add", "view-downloads", "slskText", "slskResults", "dlList", "dlChips", "dlFilter", "dlKind", "dlDays", "dlMore", "dlClear", "downloadCount", "abLive"] {
+        for id in ["view-add", "view-downloads", "slskText", "slskResults", "dlList", "dlOutcome", "dlFilter", "dlKind", "dlDays", "dlMore", "dlClear", "downloadCount", "abLive"] {
             assert!(PAGE.contains(&format!(r#"id="{id}""#)), "{id}");
         }
         assert!(PAGE.contains("/retry`, \"POST\"") && PAGE.contains("/api/downloads/history/clear"));

@@ -380,6 +380,15 @@ cargo clippy --all-targets -- -D warnings
 
 The core tests cover JSPF parsing, ListenBrainz listing parsing and write-back helpers, slskd response shapes and candidate ranking, beets config editing, Subsonic helpers and the sync-mode planner. The CLI tests cover matching, the existing-playlist prompts and flags, the sync history file, two-way ListenBrainz pushes, the picker's merge and save logic, settings validation and secret handling, the settings file (including dropping obsolete keys), the runner's skip/retry and target decisions, and `.env` writing. Integration tests run against mock HTTP servers and a fake `beet` script: `cli/tests/slskd.rs` (the slskd client, peer fallback, and cancelling transfers on timeout or at the overall deadline), `cli/tests/beets.rs` (imports and the review folder), `cli/tests/serve.rs` and `cli/tests/standalone.rs` (the page's API end to end, the runner syncing a ListenBrainz playlist, downloading through slskd and beets, the review workflow), and `cli/tests/clients.rs` (the Navidrome client and a dry run).
 
+## Releases
+
+`.github/workflows/release.yml` builds, tests and publishes binaries for `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`, plus a `checksums-sha256.txt`. There are two ways to start it:
+
+- **Actions tab, Release, Run workflow**, pick `patch`, `minor` or `major`. It bumps from the latest `v*` tag, builds every target, and only after all of them pass commits the new version to `cli/Cargo.toml` and `core/Cargo.toml`, pushes `main`, and tags it. If `main` is protected, add a `RELEASE_PAT` secret that can push to it.
+- **Push a tag** like `v0.2.0`. The build stamps the tag's version into the binary, but nothing is committed back, so bump both manifests yourself if you want the repo to match.
+
+macOS signing and notarization are optional. Set `APPLE_CERTIFICATE_P12`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_NOTARY_KEY`, `APPLE_NOTARY_KEY_ID` and `APPLE_NOTARY_ISSUER_ID` to turn them on; without them the macOS binary ships unsigned.
+
 ## Caveats
 
 - slskd is driven through its REST API (`/api/v0/...`); other slskd versions may differ, and unexpected responses are reported instead of guessed at.
