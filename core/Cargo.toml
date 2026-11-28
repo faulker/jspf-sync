@@ -1,6 +1,6 @@
 [package]
 name = "jspf-sync-core"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "Shared logic for jspf-sync: JSPF parsing, slskd API shapes, beets config, playlist sync planning"
 

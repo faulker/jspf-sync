@@ -853,7 +853,7 @@ dependencies = [
 
 [[package]]
 name = "jspf-sync"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "argon2",
@@ -877,7 +877,7 @@ dependencies = [
 
 [[package]]
 name = "jspf-sync-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "serde",
