@@ -3335,10 +3335,13 @@
     plLog.show(d.logs, fresh);
   }
 
-  /** The Tracks card: missing count, Retry missing, reason chips, filter, and the rows. */
-  function renderPlaylistTracks() {
+  /** The Tracks card: missing count, Retry missing, reason chips, filter, and the rows.
+   *  `force` is for the user's own filter changes, which redraw even while a row is held. */
+  function renderPlaylistTracks(force = false) {
     // A review row mid-use (input open, asking, error shown) or an open link panel would be wiped; releasing it redraws.
-    if (reviewHeld.size || linkHeld.size) return;
+    if (!force && (reviewHeld.size || linkHeld.size)) return;
+    // Review rows are redrawn from scratch, so their holds go. Link panels keep their state in linkOpen and redraw as they were.
+    if (force) reviewHeld.clear();
     const d = plData;
     const tracks = plTrackList(d);
     const report = missingData?.playlists?.[d.url];
@@ -3368,7 +3371,7 @@
     if (plReason && plReason !== "missing") plReason = plReason.split(",").filter(k => counts[k]).join(",") || null;
     if (plReason === "missing" && !missingN) plReason = null;
     const chip = (key, label, n, help) => {
-      const b = el("button", { className: "chip", title: help, onclick: () => { plReason = key; renderPlaylistTracks(); } }, label, el("b", { textContent: n }));
+      const b = el("button", { className: "chip", title: help, onclick: () => { plReason = key; renderPlaylistTracks(true); } }, label, el("b", { textContent: n }));
       b.setAttribute("aria-pressed", plReason === key || (!!key && key !== "missing" && !!plReason?.split(",").includes(key)));
       return b;
     };
@@ -3384,6 +3387,9 @@
     const shown = tracks.filter(t =>
       (!plReason || (plReason === "missing" ? isMissing(t) : plReason.split(",").includes(t.status))) &&
       (!needle || [t.artist, t.title, t.album || ""].some(s => (s || "").toLowerCase().includes(needle))));
+    // A link panel on a row the filter now hides would hold every later redraw, so close it.
+    const shownKeys = new Set(shown.map(t => `${d.url}#${t.position}`));
+    for (const k of [...linkHeld]) if (!shownKeys.has(k)) { linkHeld.delete(k); delete linkOpen[k]; }
     const rows = [];
     if (d.tracks_error) rows.push(el("p", { className: "card-body error", textContent: `Could not load the track list: ${d.tracks_error}${tracks.length ? ". Showing the missing tracks from the last sync." : ""}` }));
     if (shown.length) rows.push(el("div", {}, ...shown.map(t => missRow(t, d.url))));
@@ -3732,7 +3738,7 @@
     plPolledAt = Date.now();
     loadRuns().then(loadPlaylistView);
   }, 2000);
-  $("plFilter").oninput = () => { if (plData) renderPlaylistTracks(); };
+  $("plFilter").oninput = () => { if (plData) renderPlaylistTracks(true); };
   // Keep the tab counts and review cards current while syncs and album fills run in the background.
   setInterval(() => {
     if (document.hidden) return;

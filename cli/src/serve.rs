@@ -1825,6 +1825,18 @@ mod tests {
         }
     }
 
+    /// The track chips and search redraw even while a Link panel or review row
+    /// holds background redraws, so "All" isn't stuck on the last filter.
+    #[test]
+    fn page_track_filters_redraw_while_held() {
+        assert!(PAGE.contains("function renderPlaylistTracks(force = false)"));
+        assert!(PAGE.contains("if (!force && (reviewHeld.size || linkHeld.size)) return;"));
+        assert!(PAGE.contains("onclick: () => { plReason = key; renderPlaylistTracks(true); }"));
+        assert!(PAGE.contains(r#"$("plFilter").oninput = () => { if (plData) renderPlaylistTracks(true); };"#));
+        // A panel on a row the filter hides is closed, so it can't hold redraws forever.
+        assert!(PAGE.contains("if (!shownKeys.has(k)) { linkHeld.delete(k); delete linkOpen[k]; }"));
+    }
+
     /// The playlist page shows that a clicked action is running: busy
     /// buttons get a spinner, an activity line shows while a sync is queued
     /// or running, and the page polls faster meanwhile.
