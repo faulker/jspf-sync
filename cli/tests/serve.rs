@@ -16,6 +16,9 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 const TOKEN: &str = "test-token";
 /// Gives every test app its own directory.
 static NEXT_DIR: AtomicUsize = AtomicUsize::new(0);
+/// The album scan/fetch "busy" slot is one per process, and these tests share a
+/// process, so tests that scan or fetch hold this to avoid "already busy" races.
+static BUSY_SLOT: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 /// GET a picker API path with the token, as the page does.
 async fn api_get(url: String) -> reqwest::Response {
@@ -1377,6 +1380,7 @@ async fn saving_queues_only_new_picks_and_check_reports_without_syncing() {
 
 #[tokio::test]
 async fn album_routes_need_the_token_and_list_empty_state() {
+    let _busy = BUSY_SLOT.lock().await;
     let nav = navidrome_with(json!([])).await;
     let lb = MockServer::start().await;
     let (base, _) = start(&nav, &lb, json!({})).await;
@@ -1428,6 +1432,7 @@ async fn album_routes_need_the_token_and_list_empty_state() {
 
 #[tokio::test]
 async fn one_track_fetch_checks_the_album_and_track() {
+    let _busy = BUSY_SLOT.lock().await;
     let nav = navidrome_with(json!([])).await;
     let lb = MockServer::start().await;
     let (base, settings_file) = start(&nav, &lb, json!({})).await;
@@ -1612,6 +1617,7 @@ exit 0
 
 #[tokio::test]
 async fn lists_library_albums_scans_one_and_guards_merges() {
+    let _busy = BUSY_SLOT.lock().await;
     use std::os::unix::fs::PermissionsExt;
     let dir = temp_dir("library-albums");
     let bin = dir.join("beet");
