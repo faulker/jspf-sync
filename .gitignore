@@ -28,3 +28,4 @@ rustc-ice-*.txt
 beets.yaml
 jspf-sync.json
 *.db
+.DS_Store
